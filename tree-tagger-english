@@ -1,0 +1,28 @@
+#!/bin/sh
+
+# Set these paths appropriately
+
+BIN="/opt/treetagger/bin"
+CMD="/opt/treetagger/cmd"
+LIB="/opt/treetagger/lib"
+
+OPTIONS="-token -lemma -sgml"
+
+TOKENIZER=${CMD}/utf8-tokenize.perl
+TAGGER=${BIN}/tree-tagger
+ABBR_LIST=${LIB}/english-abbreviations
+PARFILE=${LIB}/english.par
+
+$TOKENIZER -e -a $ABBR_LIST $* |
+# remove empty lines
+grep -v '^$' |
+# tagging
+$TAGGER $OPTIONS $PARFILE
+
+# according Notes from tufs team (https://www.tufs.ac.jp/ts/personal/corpuskun/wiki/index.php?TreeTagger)
+#last line
+#perl -pe 's/\tV[BDHV]/\VB/;s/IN\/that/\tIN/;'
+#
+#--> perl -pe 's/IN\/that/\tIN/;'
+#perl -pe 's/IN\/that/IN/;'
+

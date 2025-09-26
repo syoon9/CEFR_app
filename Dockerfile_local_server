@@ -1,0 +1,65 @@
+# Use a base image
+FROM ubuntu:22.04
+
+# Install Python and Perl
+# We also clean up apt lists to reduce image size
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    perl \
+    vim-tiny \
+    wget \
+    gcc \
+    make \
+    tar \
+    --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set the working directory
+WORKDIR /app
+
+# Prepare installing tree tagger
+RUN apt-get update && apt-get install -y \
+    wget \
+    gcc \
+    make \
+    tar \
+    --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+# copy local-version with necessary changes
+WORKDIR /opt/treetagger
+
+# Download, extract, and install TreeTagger and its scripts
+RUN wget https://www.cis.uni-muenchen.de/~schmid/tools/TreeTagger/data/tree-tagger-linux-3.2.5.tar.gz && \
+    wget https://www.cis.uni-muenchen.de/~schmid/tools/TreeTagger/data/tagger-scripts.tar.gz && \
+    wget https://www.cis.uni-muenchen.de/~schmid/tools/TreeTagger/data/install-tagger.sh && \
+    chmod +x install-tagger.sh && \
+    ./install-tagger.sh
+
+# Download the parameter files (e.g., for English)
+RUN wget -qO- https://www.cis.uni-muenchen.de/~schmid/tools/TreeTagger/data/english.par.gz | \
+    gunzip > lib/english.par
+
+COPY tree-tagger-english /opt/treetagger/cmd/
+# Then, change its permissions in a new RUN command
+RUN chmod 755 /opt/treetagger/cmd/tree-tagger-english
+
+# Copy CEFRJ_annotator
+# Set the working directory to /app
+WORKDIR /app
+
+COPY . /app
+
+# Install any needed packages specified in requirements.txt
+RUN pip install -r requirements.txt
+
+# Make port 8080 available to the world outside this container
+EXPOSE 8080
+
+# Copy the server script
+COPY local_server.py .
+COPY cefr_app.py .
+
+# Add this line at the very end of your Dockerfile
+CMD ["python3", "local_server.py"]
