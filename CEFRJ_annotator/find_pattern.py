@@ -30,9 +30,10 @@ class PatternItem:
         self.regex = regex
         # Properties set to None by default (can be assigned later)
         self.CEFR = None
-        self.grammatical_category = None
+        self.CEFR_Range = None
+        self.explanation_JP = None
         self.explanation = None
-        self.sentence_type = None
+        self.sentence_type_JP = None
         self.start_word_index = None
         self.end_word_index = None
         self.actual_string = None
@@ -45,8 +46,10 @@ class PatternItem:
         """
         output = (f"pattern_id={self.pattern_id}, "
                 f"CEFR={self.CEFR}, "
+                f"CEFR_Range={self.CEFR_Range}, "
+                f"explanation_JP={self.explanation_JP}, "
                 f"explanation={self.explanation}, "
-                f"grammatical_category={self.grammatical_category}, "
+                f"sentence_type_JP={self.sentence_type_JP}, "
                 f"start_word_index={self.start_word_index}, "
                 f"end_word_index={self.end_word_index}, "
                 f"actual_string={self.actual_string}")
@@ -54,8 +57,10 @@ class PatternItem:
     def _get(self):
         output = {"pattern_id": self.pattern_id,
                   "CEFR": self.CEFR,
+                  "CEFR_Range": self.CEFR_Range,
+                  "explanation_JP": self.explanation_JP,
                   "explanation": self.explanation,
-                  "grammatical_category": self.grammatical_category,
+                  "sentence_type_JP": self.sentence_type_JP,
                   "start_word_index": self.start_word_index,
                   "end_word_index": self.end_word_index,
                   "actual_string": self.actual_string}
@@ -65,15 +70,17 @@ def load_regex_patterns(regex_file):
     # Read all regex patterns from the provided file.
     regexes = []
     try:
-        df = pd.read_csv(regex_file, dtype=str, keep_default_na=False)
+        df = pd.read_csv(regex_file, dtype=str, keep_default_na=False, encoding='utf-8')
         ids = df.index.tolist()
         for idx in ids:
             regex = df.loc[idx, 'regex']
-            pattern_id = df.loc[idx, 'pattern_id']
+            pattern_id = df.loc[idx, 'detailed_pattern_id']
             pattern = PatternItem(pattern_id, regex)
             pattern.explanation = df.loc[idx, 'grammatical_item']
-            pattern.grammatical_category = df.loc[idx, 'eng_grammatical_category']
-            pattern.CEFR = df.loc[idx, 'CEFRLevel']
+            pattern.explanation_JP = df.loc[idx, 'grammatical_item_JP']
+            pattern.sentence_type_JP = df.loc[idx, 'Sentence_type_JP']
+            pattern.CEFR = df.loc[idx, 'CEFR-J Level']
+            pattern.CEFR_Range = df.loc[idx, 'CEFR-J Range']
             regexes.append(pattern)
     except IOError:
         print(f"Could not open {regex_file}. Please make sure the file exists or check permissions.")

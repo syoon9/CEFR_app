@@ -26,7 +26,7 @@ def process_text(submitted_text):
     # Return the HTML string for the result.
     # Return the HTML string for the result.
     # --- Add the print statement here ---
-    print(f"Received one sentencee and run single_sentence analyzer: {submitted_text}")
+  print(f"Received one sentencee and run single_sentence analyzer: {submitted_text}")
 
     # Define the shell command to run your rater script
     command = [
@@ -75,7 +75,7 @@ class RaterHandler(BaseHTTPRequestHandler):
             # Check if the process ran successfully
             if result.returncode == 0:
                 # Parse the JSON string from stdout into a pandas DataFrame
-                json_output = result.stdout
+                json_output = result.stdout.decode('utf-8')
                 output_df = pd.read_json(json_output)
         
                 # Now, you can safely call .to_html()
@@ -102,7 +102,7 @@ class RaterHandler(BaseHTTPRequestHandler):
     def display_one(self, input_sentence, output_df):
         # Convert the DataFrame to an HTML table string.
         # The 'to_html' method is perfect for this.
-        html_table = output_df.to_html(classes='table table-striped', index=False)
+        html_table = output_df.to_html(classes='table table-striped', index=False, escape=False, encoding='utf-8')
 
         # Construct the final HTML content to send back to the browser.
         # We'll use a simple f-string to combine the sentence and the table.
