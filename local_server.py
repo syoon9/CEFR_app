@@ -26,7 +26,7 @@ def process_text(submitted_text):
     # Return the HTML string for the result.
     # Return the HTML string for the result.
     # --- Add the print statement here ---
-  print(f"Received one sentencee and run single_sentence analyzer: {submitted_text}")
+    print(f"Received one sentencee and run single_sentence analyzer: {submitted_text}")
 
     # Define the shell command to run your rater script
     command = [
@@ -75,7 +75,7 @@ class RaterHandler(BaseHTTPRequestHandler):
             # Check if the process ran successfully
             if result.returncode == 0:
                 # Parse the JSON string from stdout into a pandas DataFrame
-                json_output = result.stdout.decode('utf-8')
+                json_output = result.stdout
                 output_df = pd.read_json(json_output)
         
                 # Now, you can safely call .to_html()
@@ -102,7 +102,27 @@ class RaterHandler(BaseHTTPRequestHandler):
     def display_one(self, input_sentence, output_df):
         # Convert the DataFrame to an HTML table string.
         # The 'to_html' method is perfect for this.
-        html_table = output_df.to_html(classes='table table-striped', index=False, escape=False, encoding='utf-8')
+        # 
+        # 1. Define the CSS style for the table
+        # The 'all' keyword ensures borders are applied to all cells and the table itself.
+        border_style = [
+            {'selector': 'th', 'props': [('border', '1px solid black')]},
+            {'selector': 'td', 'props': [('border', '1px solid black')]},
+            {'selector': 'tr', 'props': [('border', '1px solid black')]},
+            {'selector': 'table', 'props': [('border-collapse', 'collapse'), ('border', '2px solid black')]}
+        ]
+        
+        # 2. Apply the style and convert to HTML
+        styled_html_table = (
+            output_df.style
+            .set_table_styles(border_style)
+            # The 'classes' are set on the Styler object using the set_table_attributes method
+            .set_table_attributes('class="table table-striped"') 
+            # The .to_html() method is used to output the final HTML.
+            # index=False and escape=False are passed directly to this method.
+            .to_html(index=False, escape=False)
+        )
+        #html_table = output_df.to_html(classes='table table-striped', index=False, escape=False)
 
         # Construct the final HTML content to send back to the browser.
         # We'll use a simple f-string to combine the sentence and the table.
@@ -110,7 +130,7 @@ class RaterHandler(BaseHTTPRequestHandler):
         <h3>Analysis Results</h3>
         <p><strong>Input Sentence:</strong> {input_sentence}</p>
         <h4>Grammatical Expressions:</h4>
-        {html_table}
+        {styled_html_table}
         """
         return response_html
 

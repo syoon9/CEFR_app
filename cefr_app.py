@@ -52,8 +52,10 @@ st.title("CEFR-based Grammatical Level Analyzer")
 st.markdown("The CEFR Grammar Analyzer is an application that analyzes English sentences and identifies the CEFR level of their grammatical items, using the [CEFR-J Grammar Profile](https://cefr-j.org).")
 st.markdown("""
 1. Sentence Analysis: Enter a single sentence to analyze its grammatical structure. The analyzer will identify grammartical items and their locations within the sentence, categorized by their CEFR level. The CEFRJ_id matches the ID in the CEFR-J Grammar Profile, which you can use to find more detailed information on the [CEFR-J resource pages] (https://cefr-j.org/download.html#cefrj_grammar).   
-2. Text Analysis: Input a text with multiple sentences to receive a frequency analysis of CEFR grammatical items. The grammatical items are displayed in descending order of their CEFR level, from highest to lowest.  
-NOTE: Please be aware that our analyzer uses the CEFR-J Grammar Profile, which currently covers levels A1, A2, B1, and B2. We do not provide analysis for CEFR levels C1 and C2.
+2. Text Analysis: Enter a text with multiple sentences. The analyzer will provide an analysis for each sentence in a separate row; each word is marked by the CEFR level of the grammatical item that starts from that specific word. A1 is Yellow, A2 is Green, B1 is Pink, and B2 is Red. If no grammatical item starts from a word, that word will not be marked by any color.
+3. Please be aware that our analyzer uses the CEFR-J Grammar Profile, which currently covers levels A1, A2, B1, and B2. We do not provide analysis for CEFR levels C1 and C2.
+4. Please note that we provide both CEFR Level and CEFR Range in sentence analysis. CEFR Ranges are the CEFR-J Levels, as presented in the document found at https://cefr-j.org/PDF/sympo2020/CEFRJGP_TEACHERS.pdf. In this document, each CEFR Level is sub-classified into 1, 2, and 3 (e.g., A1.1, A1.2, A1.3; 1 is the lower level, while 3 is the upper level). Some grammatical expressions are rather aligned with a wide range (e.g., CEFRJ-ID 55 phrasal verbs range from A1.1 to B2.2). We used the upper level without the sub-classification for the CEFR-Level. However, we only provide CEFR Level in text analysis for a concise display.
+5. [Aknowledgement] The regular expressions used in this program originated from the CEFR-J Grammar Profile project. We thank the Yukio Tono Laboratory at the Tokyo University of Foreign Studies for sharing this valuable resource.
 """)
 
 # 2. Use st.radio to get the user's selection
