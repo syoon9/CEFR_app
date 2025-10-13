@@ -9,7 +9,7 @@ import os
 # Get the backend API URL from an environment variable.
 # Use a default for local testing.
 
-BACKEND_URL = "https://cganalyzer-back-end-617768269932.asia-northeast1.run.app"
+BACKEND_URL = "https://cganalyzer-backend-617768269932.asia-northeast1.run.app"
 API_URL_SENTENCE = f"{BACKEND_URL}/api/analyze_sentence"
 API_URL_TEXT = f"{BACKEND_URL}/api/analyze_text"
 
